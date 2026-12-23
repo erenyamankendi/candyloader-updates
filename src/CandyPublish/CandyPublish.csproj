@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CandyUpdater\Logic\**\*.cs" Link="Logic\%(Filename)%(Extension)" />
+    <Compile Include="..\CandyUpdater\Channel.cs" Link="Channel.cs" />
+  </ItemGroup>
+
+</Project>

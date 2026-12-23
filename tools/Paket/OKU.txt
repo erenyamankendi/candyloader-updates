@@ -1,0 +1,44 @@
+﻿CANDYLOADER KURULUMU  (Schedule I - Steam)
+
+Başlamadan önce: Schedule I Steam'de kurulu olsun ve oyun KAPALI olsun.
+
+1. Zip'i aç, içindeki tek dosyaya ("CandyLoader Kur") çift tıkla.
+
+2. Bir güvenlik uyarısı çıkarsa:
+   - Beyaz "Dosya Aç - Güvenlik Uyarısı" penceresi: "Çalıştır" düğmesine bas.
+   - Mavi "Windows kişisel bilgisayarınızı korudu" penceresi: "Ek bilgi" yazısına tıkla,
+     sonra "Yine de çalıştır" düğmesine bas.
+   - "Akıllı Uygulama Denetimi ... engelledi" yazan bir pencere çıkarsa DUR:
+     fotoğrafını çekip zip'i gönderen arkadaşına at.
+   Hiçbiri çıkmazsa sorun yok, devam et.
+
+3. Siyah pencerede yeşil "KURULUM TAMAM" yazısını bekle (bir iki dakika).
+   Kırmızı "KURULUM OLMADI" yazarsa pencerenin fotoğrafını çek, zip'i gönderen arkadaşına at.
+
+4. İnternet açıkken oyunu Steam'den aç.
+   Oyunla birlikte siyah bir yazı penceresi de açılır. Bu normal, her açılışta gelir.
+   O pencereyi KAPATMA, kapatırsan oyun da kapanır.
+   İLK açılışta oyun ekranı gelmeden önce orada birkaç dakika yazılar akar. Bekle.
+   (İlk açılışta mod yükleyici internetten birkaç dosya indirir, yaklaşık 17 MB.)
+   - Oyun açılırken kendiliğinden kapanırsa bir kez daha aç. Hep kapanıyorsa haber ver.
+   - Siyah pencere HİÇ çıkmazsa mod yüklenmemiştir: oyunu kapat, "Kur"u yeniden çalıştır.
+     Yine çıkmazsa haber ver.
+   - Siyah pencerede kırmızı "Failed to Download" ya da "INTERNAL FAILURE" yazarsa
+     fotoğrafını çekip zip'i gönderen arkadaşına at.
+
+5. Oyunun ana menüsünü gördükten SONRA daveti kabul et:
+   klavyede Shift+Tab'a bas, açılan Steam ekranında arkadaşının sohbetindeki davete tıkla.
+   (Davet daha önce geldiyse bile önce oyunu aç, ana menüyü bekle, sonra kabul et.)
+
+Notlar
+- Kurulum için internet gerekmez; gereken her şey tek dosyanın içinde.
+- Herkes aynı oyun sürümünde olmalı. Sürüm, ana menüde sol altta yazar (örnek: v0.4.7f12).
+- Oyunda F8 tuşu telefonda CandyLoader uygulamasını açar: rolün, izinlerin ve Plinko orada.
+- Bu paket modun 0.1.1-fixlab.14 sürümüdür. Yeni sürümler bundan sonra oyun açılırken kendiliğinden gelir
+  (siyah pencerede "CandyLoader güncelleniyor" yazar). Gelmesi için oyunu kapatıp yeniden açman yeter.
+  Eski sürüm kuruluysa kaldırman gerekmez: oyunu kapat, "Kur"u çalıştır, üzerine yazar.
+- Modu kaldırmak için: Steam'de Schedule I'e sağ tıkla > Yönet > Yerel dosyalara göz at >
+  "Mods" klasörünü aç > "CandyLoader" dosyasını sil. (Siyah pencere yine açılır; zararı yok.)
+
+İçindekiler: CandyLoader modu, MelonLoader 0.7.3 (github.com/LavaGang/MelonLoader, Apache-2.0 lisansı),
+Microsoft .NET 6.0.36 çalışma zamanı (Microsoft'un resmi dosyası).
