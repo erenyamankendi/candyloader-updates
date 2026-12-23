@@ -253,12 +253,12 @@ internal static class PlinkoBoard
         GUI.Label(new Rect(x, y, 60f, Row - 4f), "Per ball");
         GUI.enabled = oldEnabled && idle;
         if (GUI.Button(new Rect(x + 62f, y, 36f, Row - 4f), "-"))
-            _bet = PlinkoNet.ClampBet(BetLadder.Step(_bet, -1), limits);
+            _bet = PlinkoNet.ClampBet(BetLadder.Step(_bet, -1, PlinkoNet.MaxRound), limits);
         GUI.enabled = oldEnabled;
         GUI.Label(new Rect(x + 108f, y, 100f, Row - 4f), PlinkoEnglish.Amount(_bet));
         GUI.enabled = oldEnabled && idle;
         if (GUI.Button(new Rect(x + 210f, y, 36f, Row - 4f), "+"))
-            _bet = PlinkoNet.ClampBet(BetLadder.Step(_bet, +1), limits);
+            _bet = PlinkoNet.ClampBet(BetLadder.Step(_bet, +1, PlinkoNet.MaxRound), limits);
         GUI.enabled = oldEnabled;
         GUI.Label(new Rect(x + 262f, y, w - 262f, Row - 4f),
             "Min / ball " + PlinkoEnglish.Amount(limits.Min) + "   Max / round " + PlinkoEnglish.Amount(limits.Max));

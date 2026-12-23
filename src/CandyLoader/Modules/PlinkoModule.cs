@@ -144,7 +144,7 @@ internal static class PlinkoModule
     /// <summary>Changes plinko.limits; the outcome is in LimitsStatus. A guest's answer arrives later. Never throws.</summary>
     public static void SetLimits(int min, int max)
     {
-        string? invalid = BetLadder.Validate(min, max);
+        string? invalid = BetLadder.Validate(min, max, PlinkoNet.MaxRound);
         if (invalid != null)
         {
             _limitsId = 0;

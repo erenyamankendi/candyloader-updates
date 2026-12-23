@@ -16,10 +16,11 @@ public static class BetLadder
     private static readonly int[] Multipliers = { 1, 2, 5 };
 
     /// <summary>Returns null when the limits are valid, otherwise a Turkish error message.</summary>
-    public static string? Validate(int lowest, int highest)
+    public static string? Validate(int lowest, int highest, int most = MaxAllowed)
     {
         if (lowest < MinAllowed) return "En düşük bahis en az 1 olmalı.";
-        if (highest > MaxAllowed) return "En yüksek bahis en çok 1.000.000 olabilir.";
+        if (highest > most)
+            return "En yüksek bahis en çok " + most.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '.') + " olabilir.";
         if (lowest > highest) return "En düşük bahis en yüksek bahisten büyük olamaz.";
         return null;
     }
@@ -58,19 +59,19 @@ public static class BetLadder
 
     /// <summary>
     /// Next 1-2-5 value above (direction &gt; 0) or below (direction &lt; 0) <paramref name="current"/>,
-    /// kept within <see cref="MinAllowed"/>..<see cref="MaxAllowed"/>. Off-ladder values snap to the neighbour.
+    /// kept within <see cref="MinAllowed"/>..<paramref name="most"/>. Off-ladder values snap to the neighbour.
     /// </summary>
-    public static int Step(int current, int direction)
+    public static int Step(int current, int direction, int most = MaxAllowed)
     {
         var ladder = new List<int>();
-        for (long scale = 1; scale <= MaxAllowed; scale *= 10)
+        for (long scale = 1; scale <= most; scale *= 10)
             foreach (var m in Multipliers)
-                if (m * scale <= MaxAllowed) ladder.Add((int)(m * scale));
+                if (m * scale <= most) ladder.Add((int)(m * scale));
 
         if (direction > 0)
         {
             foreach (var v in ladder) if (v > current) return v;
-            return MaxAllowed;
+            return most;
         }
         for (var i = ladder.Count - 1; i >= 0; i--) if (ladder[i] < current) return ladder[i];
         return MinAllowed;

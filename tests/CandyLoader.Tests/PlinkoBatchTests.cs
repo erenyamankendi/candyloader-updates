@@ -80,13 +80,13 @@ public class PlinkoBatchTests
     [Fact]
     public void Maximum_legal_aggregate_is_bounded_and_rounding_is_per_ball()
     {
-        var huge = Fire(Handler(_=>0),100000,10,new PlinkoNet.Limits(1,1000000));
+        var huge = Fire(Handler(_=>0),10000000,10,new PlinkoNet.Limits(1,PlinkoNet.MaxRound));
         Assert.True(PlinkoNet.TryDecodeResult(Assert.Single(huge.ToSender).Data,out var result));
-        Assert.Equal(1000000,result!.TotalBet);
-        Assert.Equal(20000000,result.TotalWin);
+        Assert.Equal(100000000,result!.TotalBet);
+        Assert.Equal(2000000000,result.TotalWin);
         var tiny = PlinkoNet.Result.FromPaths(1,Id,Center,Center,Center);
         Assert.Equal(0,tiny.TotalWin);
-        Assert.False(new PlinkoRound().TryStart(100001,0,10));
+        Assert.False(new PlinkoRound().TryStart(10000001,0,10));
         Assert.Throws<ArgumentException>(()=>PlinkoNet.Result.FromPaths(int.MaxValue,Id,Edge,Edge));
     }
 

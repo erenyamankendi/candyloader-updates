@@ -346,15 +346,15 @@ internal sealed class SettingsPanel
     }
 
     /// <summary>Label, value and -/+ buttons that move along the 1-2-5 values.</summary>
-    internal static int StepperRow(Rect r, string label, int value)
+    internal static int StepperRow(Rect r, string label, int value, int most = BetLadder.MaxAllowed)
     {
         GUI.Label(new Rect(r.x, r.y, 150f, r.height), label);
         if (GUI.Button(new Rect(r.x + 155f, r.y, 36f, r.height), "-"))
-            value = BetLadder.Step(value, -1);
+            value = BetLadder.Step(value, -1, most);
         GUI.Label(new Rect(r.x + 200f, r.y, 110f, r.height), // MelonLoader runs .NET in invariant-globalization mode: no tr-TR culture, so swap the separator by hand.
             value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.'));
         if (GUI.Button(new Rect(r.x + 315f, r.y, 36f, r.height), "+"))
-            value = BetLadder.Step(value, +1);
+            value = BetLadder.Step(value, +1, most);
         return value;
     }
 

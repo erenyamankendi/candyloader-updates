@@ -23,7 +23,8 @@ internal static class PlinkoEnglish
             PlinkoNet.InvalidKiosk => "Invalid cabinet location.",
             "Önceki topun inmesini bekle." => "Wait for the current round to finish.",
             "En düşük bahis en az 1 olmalı." => "The minimum stake must be at least 1.",
-            "En yüksek bahis en çok 1.000.000 olabilir." => "The maximum stake is 1,000,000.",
+            "En yüksek bahis en çok 1.000.000 olabilir." => "The maximum stake is 1,000,000.", // from an older host
+            "En yüksek bahis en çok 100.000.000 olabilir." => "The maximum stake is 100,000,000.",
             "En düşük bahis en yüksek bahisten büyük olamaz." => "The minimum stake cannot exceed the maximum.",
             "Lütfen yalnızca tam sayı gir." => "Enter whole numbers only.",
             "Oturumda uygulandı. İlk kayıt denemesi başarısız." => "Applied to the session. The first save attempt failed.",

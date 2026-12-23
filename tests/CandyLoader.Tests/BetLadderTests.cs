@@ -47,4 +47,21 @@ public class BetLadderTests
     [InlineData(0, 1, 1)] [InlineData(2_000_000, -1, 1_000_000)]
     public void Step_moves_to_next_1_2_5_value_within_limits(int current, int direction, int expected) =>
         Assert.Equal(expected, BetLadder.Step(current, direction));
+
+    [Theory]
+    [InlineData(1_000_000, 1, 2_000_000)] [InlineData(50_000_000, 1, 100_000_000)]
+    [InlineData(100_000_000, 1, 100_000_000)] [InlineData(100_000_000, -1, 50_000_000)]
+    public void Plinko_steps_go_on_to_its_own_ceiling(int current, int direction, int expected) =>
+        Assert.Equal(expected, BetLadder.Step(current, direction, PlinkoNet.MaxRound));
+
+    [Fact] public void Slots_keep_their_ceiling_and_text()
+    {
+        Assert.Equal("En yüksek bahis en çok 1.000.000 olabilir.", BetLadder.Validate(1, 1_000_001));
+        Assert.Null(BetLadder.Validate(1, 100_000_000, PlinkoNet.MaxRound));
+    }
+
+    [Theory]
+    [InlineData(1_000_000, "The maximum stake is 1,000,000.")] [InlineData(100_000_000, "The maximum stake is 100,000,000.")]
+    public void Every_ceiling_text_has_its_english(int most, string english) =>
+        Assert.Equal(english, PlinkoEnglish.Message(BetLadder.Validate(1, most + 1, most)!));
 }

@@ -137,13 +137,14 @@ public class PlinkoNetTests
 
     [Theory]
     [InlineData(10, 1000)] [InlineData(1, 1)] [InlineData(1, 1000000)] [InlineData(500, 500)]
+    [InlineData(10, 100000000)] [InlineData(100000000, 100000000)]
     public void Valid_limits_pass(int min, int max) =>
         Assert.Null(PlinkoNet.ValidateLimits(PlinkoNet.EncodeLimits(new PlinkoNet.Limits(min, max))));
 
     [Theory]
     [InlineData(0, 10, "En düşük bahis en az 1 olmalı.")]
     [InlineData(-5, 10, "En düşük bahis en az 1 olmalı.")]
-    [InlineData(1, 1000001, "En yüksek bahis en çok 1.000.000 olabilir.")]
+    [InlineData(1, 100000001, "En yüksek bahis en çok 100.000.000 olabilir.")]
     [InlineData(20, 10, "En düşük bahis en yüksek bahisten büyük olamaz.")]
     public void Limit_edges_are_refused_with_a_turkish_reason(int min, int max, string error) =>
         Assert.Equal(error, PlinkoNet.ValidateLimits(PlinkoNet.EncodeLimits(new PlinkoNet.Limits(min, max))));
@@ -181,6 +182,7 @@ public class PlinkoNetTests
     [InlineData(15, 6, 7)]       // 7.5
     [InlineData(1000000, 0, 20000000)]
     [InlineData(1000000, 6, 500000)]
+    [InlineData(100000000, 12, 2000000000)]
     public void Win_is_floored(int bet, int slot, int win) => Assert.Equal(win, PlinkoNet.Win(bet, slot));
 
     [Theory]
@@ -245,7 +247,7 @@ public class PlinkoNetTests
     [InlineData(RoundPrefix + "\"bet\":10,\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":999999}]}")]        // win does not fit the table
     [InlineData(RoundPrefix + "\"bet\":0,\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":0}]}")]
     [InlineData(RoundPrefix + "\"bet\":-10,\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":-200}]}")]
-    [InlineData(RoundPrefix + "\"bet\":1000001,\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":20000020}]}")]
+    [InlineData(RoundPrefix + "\"bet\":100000001,\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":2000000020}]}")]
     [InlineData(RoundPrefix + "\"bet\":\"10\",\"balls\":[{\"path\":\"RRRRRRRRRRRR\",\"slot\":12,\"win\":200}]}")]
     public void Malformed_or_inconsistent_results_fail_decode(string text)
     {
@@ -361,7 +363,7 @@ public class PlinkoNetTests
     [Theory]
     [InlineData("garbage")]
     [InlineData("{\"min\":0,\"max\":5}")]
-    [InlineData("{\"min\":1,\"max\":2000000}")]
+    [InlineData("{\"min\":1,\"max\":200000000}")]
     [InlineData("{\"min\":90,\"max\":20}")]
     public void Unusable_limits_in_the_state_fall_back_to_the_default(string stored)
     {

@@ -188,7 +188,7 @@ internal sealed partial class PhonePages
 
     // ---- limits ----
 
-    private void DrawPair(Pair pair, bool canEdit, string title, string lowText, string highText, float height, Action? touched)
+    private void DrawPair(Pair pair, bool canEdit, string title, string lowText, string highText, float height, int most, Action? touched)
     {
         Sheet(79, height);
         _ui.Text(title, 25, 108, 21, Black, 800, Left, 170);
@@ -202,7 +202,7 @@ internal sealed partial class PhonePages
             _ui.Text(PhoneText.Money(value), 25, y + 33, 20, Green, 700, Left, 165);
             for (int d = -1; d <= 1; d += 2)
             {
-                int next = BetLadder.Step(value, d);
+                int next = BetLadder.Step(value, d, most);
                 bool fits = next != value && (high ? next >= pair.Low : next <= pair.High);
                 Step(d < 0 ? 199 : 251, y, d, canEdit && fits ? () =>
                 {
@@ -222,7 +222,7 @@ internal sealed partial class PhonePages
             _limits.Low = limits.Min;
             _limits.High = limits.Max;
         }
-        DrawPair(_limits, PlinkoModule.CanEditLimits, "Plinko sınırları", "Top başına en az", "Tur başına en çok", 182, null);
+        DrawPair(_limits, PlinkoModule.CanEditLimits, "Plinko sınırları", "Top başına en az", "Tur başına en çok", 182, PlinkoNet.MaxRound, null);
         Button("13 bölme ve oranlar     ›", 10, 275, 300, 51, () => Go(Page.Plinko, Sub.Odds), Look.Light, 18);
 
         bool kiosk = PlinkoModule.CanEditKiosk && !_followPlinko, placed = PlinkoKiosk.Placed;
@@ -380,7 +380,7 @@ internal sealed partial class PhonePages
     {
         LoadSlot();
         bool guest = NetRuntime.IsGuest, can = SlotModule.CanEdit;
-        DrawPair(_slot, can, "Slot bahisleri", "En düşük bahis", "En yüksek bahis", 309, () => _slotGameList = false);
+        DrawPair(_slot, can, "Slot bahisleri", "En düşük bahis", "En yüksek bahis", 309, BetLadder.MaxAllowed, () => _slotGameList = false);
         Dash(245);
         _ui.Text("Oluşan liste", 25, 264, 15, Soft);
         Button("Bahis listesi  ·  " + SlotList().Count + " tutar    ›", 22, 281, 276, 45, () => Go(Page.Slot, Sub.Ladder), Look.Ink);

@@ -76,13 +76,13 @@ internal sealed class PlinkoTab
             y += Row;
 
             GUI.enabled = oldEnabled && canEdit;
-            _min = SettingsPanel.StepperRow(new Rect(x, y, w, Row - 4f), "Min per ball", _min);
+            _min = SettingsPanel.StepperRow(new Rect(x, y, w, Row - 4f), "Min per ball", _min, PlinkoNet.MaxRound);
             y += Row;
-            _max = SettingsPanel.StepperRow(new Rect(x, y, w, Row - 4f), "Max per round", _max);
+            _max = SettingsPanel.StepperRow(new Rect(x, y, w, Row - 4f), "Max per round", _max, PlinkoNet.MaxRound);
             y += Row;
             GUI.enabled = oldEnabled;
 
-            string? rangeError = BetLadder.Validate(_min, _max);
+            string? rangeError = BetLadder.Validate(_min, _max, PlinkoNet.MaxRound);
             var inForce = PlinkoModule.Limits;
             if (rangeError == null)
             {

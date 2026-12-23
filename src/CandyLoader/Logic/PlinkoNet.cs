@@ -52,7 +52,7 @@ public static class PlinkoNet
         Counts.Contains(count) && bet >= limits.Min && (long)bet * count <= limits.Max;
 
     internal static bool ValidStake(int bet, int count) =>
-        Counts.Contains(count) && bet >= BetLadder.MinAllowed && (long)bet * count <= BetLadder.MaxAllowed;
+        Counts.Contains(count) && bet >= BetLadder.MinAllowed && (long)bet * count <= MaxRound;
 
     /// <summary>One host decision. Positional fields describe ball zero. Only TotalBet and TotalWin settle.</summary>
     public sealed record Result(int Bet, string Path, int Slot, int Win, Guid RoundId)
@@ -105,6 +105,9 @@ public static class PlinkoNet
                 { Count = paths.Length, Tail = tail };
         }
     }
+
+    /// <summary>Largest stake one round may have. The top slot pays 20 times this, which still fits an int.</summary>
+    public const int MaxRound = 100_000_000;
 
     public static readonly Limits DefaultLimits = new(10, 1000);
 
@@ -186,7 +189,7 @@ public static class PlinkoNet
     public static string? ValidateLimits(string value)
     {
         if (!TryDecodeLimits(value, out var l) || l == null) return InvalidLimits;
-        return BetLadder.Validate(l.Min, l.Max);
+        return BetLadder.Validate(l.Min, l.Max, MaxRound);
     }
 
     /// <summary>The limits a stored value stands for; the default when it is absent or unusable.</summary>

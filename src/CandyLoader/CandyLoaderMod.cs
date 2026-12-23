@@ -4,7 +4,7 @@ using CandyLoader.Net;
 using CandyLoader.Phone;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(CandyLoaderMod), "CandyLoader", "0.1.1-fixlab.14", "Yaman")]
+[assembly: MelonInfo(typeof(CandyLoaderMod), "CandyLoader", "0.1.1-fixlab.15", "Yaman")]
 [assembly: MelonGame("TVGS", "Schedule I")]
 
 namespace CandyLoader;

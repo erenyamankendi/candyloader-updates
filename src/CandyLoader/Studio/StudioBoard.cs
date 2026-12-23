@@ -186,7 +186,7 @@ internal static partial class StudioBoard
             if (volume || music) StudioSound.Play("click");
             else if (minus || plus)
             {
-                bet = PlinkoNet.ClampBet(BetLadder.Step(bet, minus ? -1 : 1), limits);
+                bet = PlinkoNet.ClampBet(BetLadder.Step(bet, minus ? -1 : 1, PlinkoNet.MaxRound), limits);
                 StudioSound.Play("click");
             }
             else if (choice != 0)

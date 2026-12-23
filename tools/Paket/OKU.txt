@@ -34,7 +34,7 @@ Notlar
 - Kurulum için internet gerekmez; gereken her şey tek dosyanın içinde.
 - Herkes aynı oyun sürümünde olmalı. Sürüm, ana menüde sol altta yazar (örnek: v0.4.7f12).
 - Oyunda F8 tuşu telefonda CandyLoader uygulamasını açar: rolün, izinlerin ve Plinko orada.
-- Bu paket modun 0.1.1-fixlab.14 sürümüdür. Yeni sürümler bundan sonra oyun açılırken kendiliğinden gelir
+- Bu paket modun 0.1.1-fixlab.15 sürümüdür. Yeni sürümler bundan sonra oyun açılırken kendiliğinden gelir
   (siyah pencerede "CandyLoader güncelleniyor" yazar). Gelmesi için oyunu kapatıp yeniden açman yeter.
   Eski sürüm kuruluysa kaldırman gerekmez: oyunu kapat, "Kur"u çalıştır, üzerine yazar.
 - Modu kaldırmak için: Steam'de Schedule I'e sağ tıkla > Yönet > Yerel dosyalara göz at >
