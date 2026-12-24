@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using CandyLoader.Files;
 using CandyLoader.Access.Application;
 using CandyLoader.Access.Domain;
 

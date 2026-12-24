@@ -9,6 +9,8 @@
   <ItemGroup>
     <Compile Include="..\..\src\CandyLoader\Logic\**\*.cs" Link="Logic\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\CandyLoader\Access\**\*.cs" Link="Access\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\CandyLoader\Files\**\*.cs" Link="Files\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\CandyLoader\Guide\**\*.cs" Exclude="..\..\src\CandyLoader\Guide\Game\**" Link="Guide\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\CandyLoader\Net\WorldSave.cs" Link="Net\WorldSave.cs" />
     <Compile Include="..\..\src\CandyLoader\Net\WorldDisk.cs" Link="Net\WorldDisk.cs" />
     <Compile Include="..\..\src\CandyUpdater\Logic\**\*.cs" Link="Updater\%(Filename)%(Extension)" />

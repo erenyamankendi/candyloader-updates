@@ -204,8 +204,9 @@ public sealed partial class HostSession
         }
         var notice = new NoticeBody { Title = "Oda duyurusu", Text = text };
         foreach (var g in _guests)
-            if (IsHere(g) && g.SeesRoom && g != by.Guest) o.Add(Tell(g, RoomNet.Notice, notice));
-        if (by.Guest != null) o.Add(new LocalEvent(Event(RoomNet.Notice, notice)));
+            if (IsHere(g) && g.SeesRoom) o.Add(Tell(g, RoomNet.Notice, notice));
+        // Also for whoever wrote it: they see what everybody sees.
+        o.Add(new LocalEvent(Event(RoomNet.Notice, notice)));
         Write(by, AuditKind.People, "Duyuru: " + text);
         return null;
     }

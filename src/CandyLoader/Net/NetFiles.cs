@@ -21,6 +21,9 @@ internal static class NetFiles
     public static string RoomPath => Path.Combine(DataDir, "room.json");
     public static string AuditPath => Path.Combine(DataDir, "audit.jsonl");
 
+    /// <summary>The guide's goals, this player's own and, for a host, the room's.</summary>
+    public static string GuidePath => Path.Combine(DataDir, "guide.json");
+
     public static string WorldPath(string fileName) => Path.Combine(DataDir, "worlds", fileName);
 
     /// <summary>ClientSession's lookup of this guest's key for a world. Any IO or parse error means no key (T5).</summary>

@@ -348,11 +348,13 @@ public static class PlinkoNet
     /// <summary>
     /// The module as the host runs it. <paramref name="nextInt"/> returns a number from 0 up to, but not
     /// including, its argument; <paramref name="nowSeconds"/> is any clock in seconds. The cooldown book lives
-    /// in the returned spec, keyed by member key, and never leaves it.
+    /// in the returned spec, keyed by member key, and never leaves it. <paramref name="nameOf"/> gives the display
+    /// name behind a member key; with it, a 20× win is told to everybody.
     /// </summary>
-    public static ModuleSpec Spec(Func<int, int> nextInt, Func<double> nowSeconds)
+    public static ModuleSpec Spec(Func<int, int> nextInt, Func<double> nowSeconds, Func<string, string>? nameOf = null)
     {
         var lastDrop = new Dictionary<string, double>(StringComparer.Ordinal);
+        double? lastCheer = null;
 
         ActionOutcome Drop(ActionContext ctx)
         {
@@ -379,10 +381,22 @@ public static class PlinkoNet
             var result = Result.FromPaths(bet, roundId, paths) with { Odds = odds };
             Forget(lastDrop, now);
             lastDrop[member] = now;
-            return new ActionOutcome
+            var outcome = new ActionOutcome
             {
                 ToSender = { new EventBody { Module = ModuleId, Name = EventResult, Data = EncodeResult(result) } }
             };
+            if (nameOf != null && PlinkoCheer.Deserves(result)
+                && !(lastCheer is { } told && now >= told && now - told < PlinkoCheer.PauseSeconds))
+            {
+                lastCheer = now;
+                outcome.Broadcast.Add(new EventBody
+                {
+                    Module = ModuleId,
+                    Name = PlinkoCheer.Event,
+                    Data = new PlinkoCheer(roundId, nameOf(member), result.TotalWin, count).Encode()
+                });
+            }
+            return outcome;
         }
 
         return new ModuleSpec

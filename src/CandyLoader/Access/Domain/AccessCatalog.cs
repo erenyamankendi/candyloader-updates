@@ -7,9 +7,9 @@ namespace CandyLoader.Access.Domain;
 
 /// <summary>
 /// One thing a user may or may not do: a row of the role-feature table. OverOthers: it is done to lower roles, so the
-/// lowest role can never have it.
+/// lowest role can never have it. Needs: the feature it is useless without; a role has both or not this one.
 /// </summary>
-public sealed record Feature(string Id, string Name, bool OverOthers = false);
+public sealed record Feature(string Id, string Name, bool OverOthers = false, string? Needs = null);
 
 /// <summary>One column of the table, with the features it has until the admin changes them.</summary>
 public sealed record RoleDefinition(string Id, string Name, params string[] DefaultFeatures);
@@ -34,6 +34,8 @@ public sealed class AccessCatalog
         if (_features.Any(f => string.IsNullOrWhiteSpace(f.Id)) ||
             _features.Select(f => f.Id).Distinct(StringComparer.Ordinal).Count() != _features.Count)
             throw new ArgumentException("Feature ids must be unique and not empty.");
+        if (_features.Any(f => f.Needs != null && (f.Needs == f.Id || Find(f.Needs)?.Needs != null || !HasFeature(f.Needs))))
+            throw new ArgumentException("A feature needs an unknown one, or one that needs another.");
         if (_roles.SelectMany(r => r.DefaultFeatures).Any(f => !HasFeature(f)))
             throw new ArgumentException("A role names an unknown feature.");
         DefaultRole = GuestRole(defaultRoleId) ?? throw new ArgumentException("The default role must be a guest role.");
@@ -46,7 +48,8 @@ public sealed class AccessCatalog
     public IReadOnlyList<RoleDefinition> GuestRoles => _roles;
     public IReadOnlyList<Feature> Features => _features;
 
-    public bool HasFeature(string? id) => _features.Any(f => string.Equals(f.Id, id, StringComparison.Ordinal));
+    public bool HasFeature(string? id) => Find(id) != null;
+    public Feature? Find(string? id) => _features.Find(f => string.Equals(f.Id, id, StringComparison.Ordinal));
 
     /// <summary>0 for the admin, then the guest roles in their order. An unknown role ranks as the default one.</summary>
     public int RankOf(string? roleId) =>
@@ -54,7 +57,7 @@ public sealed class AccessCatalog
 
     /// <summary>Whether this role could ever have the feature.</summary>
     public bool CanHold(string? roleId, string? featureId) =>
-        _features.Find(f => string.Equals(f.Id, featureId, StringComparison.Ordinal)) is { } f && (!f.OverOthers || RankOf(roleId) < _roles.Count);
+        Find(featureId) is { } f && (!f.OverOthers || RankOf(roleId) < _roles.Count);
 
     public RoleDefinition? GuestRole(string? id) => _roles.Find(r => string.Equals(r.Id, id, StringComparison.Ordinal));
 

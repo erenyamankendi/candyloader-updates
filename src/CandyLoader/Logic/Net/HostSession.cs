@@ -72,6 +72,7 @@ public sealed partial class HostSession
         public string? Account;          // proven by the transport; never shown, logged or sent
         public string? VisitorId;        // whose time is being counted
         public bool SeesRoom;            // its version shows warnings and notices
+        public bool SeesGuide;           // its version has the guide
         public bool ViaIpGate;        // came through the IP gate (at connect, or as its Hello was judged)
         public double? SpawnedAt;     // player spawn; also when Hi was sent, unless already accepted
         public string Name = "";      // from the spawn
@@ -337,7 +338,11 @@ public sealed partial class HostSession
     {
         var o = new List<HostCommand>();
         foreach (var g in _guests)
-            if (g.Live && affected(g)) o.Add(Welcome(g));
+            if (g.Live && affected(g))
+            {
+                o.Add(Welcome(g));
+                TellGoal(o, g, evenNone: false);
+            }
         o.Add(new UsersChanged());
         return o;
     }
@@ -365,6 +370,7 @@ public sealed partial class HostSession
         g.ModVersion = RoomRules.Clean(hello.ModVersion, 32);
         g.ViaIpGate |= viaIpGate;
         g.SeesRoom = hello.Supports?.Contains(RoomNet.Id) == true;
+        g.SeesGuide = hello.Supports?.Contains(GuideNet.Id) == true;
 
         // Every other known connection is still in the game, accepted or not (HandshakeRules.ServerFull).
         var reason = HandshakeRules.RejectReason(hello, _facts, viaIpGate, _guests.Count - 1);
@@ -390,6 +396,7 @@ public sealed partial class HostSession
             new UsersChanged(),
         };
         Arrived(joined, g);
+        TellGoal(joined, g, evenNone: false);
         return joined;
     }
 
@@ -413,6 +420,7 @@ public sealed partial class HostSession
         if (!Json.TryRead<ActionBody>(body, out var act) || act == null ||
             act.Module == null || act.Name == null || act.Data == null) return None;
         if (act.Module == RoomNet.Id) return OnRoomAction(g, act, now);
+        if (act.Module == GuideNet.Id) return OnGuideAction(g, act, now);
         var spec = _modules.FindAction(act.Module, act.Name);
         if (spec == null) return One(Result(g, act.ActId, "Bilinmeyen işlem."));
         if (!_access.Allows(g.MemberKey, spec.Feature)) return One(Result(g, act.ActId, "Bunu yapma yetkin yok."));

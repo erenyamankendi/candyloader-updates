@@ -25,15 +25,21 @@ public sealed class RoleFeatureTable
         if (roleId == _catalog.Admin.Id) return true;
         var role = _catalog.GuestRole(roleId);
         if (role == null || !_catalog.CanHold(role.Id, featureId)) return false;
+        if (_catalog.Find(featureId)!.Needs is { } needed && !Allows(roleId, needed)) return false;
         return _changes.TryGetValue((role.Id, featureId), out bool allowed)
             ? allowed : role.DefaultFeatures.Contains(featureId);
     }
 
-    /// <summary>False when nothing changed: the admin column is locked, and unknown roles and features are refused.</summary>
+    /// <summary>
+    /// False when nothing changed: the admin column is locked, and unknown roles and features are refused. Giving a
+    /// feature gives what it needs; taking one takes what needs it, so it does not come back by itself later.
+    /// </summary>
     public bool Set(string roleId, string featureId, bool allowed)
     {
         if (_catalog.GuestRole(roleId) == null || !_catalog.CanHold(roleId, featureId) ||
             Allows(roleId, featureId) == allowed) return false;
+        foreach (var f in _catalog.Features)
+            if (allowed ? _catalog.Find(featureId)!.Needs == f.Id : f.Needs == featureId) _changes[(roleId, f.Id)] = allowed;
         _changes[(roleId, featureId)] = allowed;
         return true;
     }

@@ -3,6 +3,9 @@ using System.Globalization;
 using System.Text;
 using CandyLoader.Access.Application;
 using CandyLoader.Access.Infrastructure;
+using CandyLoader.Guide.Application;
+using CandyLoader.Guide.Domain;
+using CandyLoader.Guide.Game;
 using CandyLoader.Logic;
 using CandyLoader.Logic.Net;
 using CandyLoader.Modules;
@@ -320,6 +323,38 @@ internal static class NetRuntime
         }
     }
 
+    /// <summary>The room's goal, with the same answers as Room: the host decides, also for itself.</summary>
+    public static string? Guide(string name, GuideRequest request, out long actId)
+    {
+        actId = 0;
+        var host = Host;
+        if (host == null)
+            return ClientAction(GuideNet.Id, name, Json.Write(request), out actId) ? null : "İstek gönderilemedi.";
+        try
+        {
+            RunHost(host.GuideByHost(name, request, out string? error));
+            Revision++;
+            return error;
+        }
+        catch (Exception e)
+        {
+            ErrorOnce("ortak hedef", e);
+            return "İşlem yapılamadı.";
+        }
+    }
+
+    /// <summary>Opens the guide for the world this guest has joined. Until then there is nothing to keep a goal under.</summary>
+    private static void EnterGuide()
+    {
+        if (!GuideDesk.Service.Open && Client is { Phase: ClientPhase.Joined, WorldId: { } world }) GuideDesk.Service.Enter("guest:" + world);
+    }
+
+    private static void ShowGoal(EventBody e)
+    {
+        if (Host == null) EnterGuide();
+        if (GuideNet.ReadGoal(e, out Goal? goal)) GuideDesk.Service.Shared = goal;
+    }
+
     /// <summary>Guest: "Anladım". The card goes at once; the host learns it with the next message.</summary>
     public static void ConfirmWarning(string id)
     {
@@ -571,7 +606,10 @@ internal static class NetRuntime
 
         var facts = new ServerFacts(Protocol.Version, GameVersion, modules.Versions(), modules.Names(), IpGate.Password,
             IpGate.PlayerLimit());
-        var host = new HostSession(modules, world.State, access, facts, room) { HostName = LocalName };
+        SharedGoal? goal = null;
+        // The room opens without the guide rather than not at all.
+        Guard("rehber açılışı", () => goal = GuideDesk.Host("host:" + fileName));
+        var host = new HostSession(modules, world.State, access, facts, room) { HostName = LocalName, Guide = goal };
         _facts = facts;
         _worldSave = world;
         _access = access;
@@ -594,6 +632,7 @@ internal static class NetRuntime
         _worldFolder = null;
         if (Host == null) return;
         _room?.EndVisits();
+        GuideDesk.Service.Leave();
         Guard("kapanışta kayıt", FlushPendingWorld);
         Host = null;
         _facts = null;
@@ -634,6 +673,7 @@ internal static class NetRuntime
         bool dropped = client.Phase == ClientPhase.Joined && !_leaveAsked;
         Client = null;
         _hello = null;
+        GuideDesk.Service.Leave();
         GuestRoom = new RoomView();
         _localSpawned = false;
         _leaveAsked = false;
@@ -758,6 +798,7 @@ internal static class NetRuntime
     private static void PollClient(double now)
     {
         var client = Client!;
+        EnterGuide();
         if (!_localSpawned && Player.Local != null)
         {
             _localSpawned = true;
@@ -837,7 +878,8 @@ internal static class NetRuntime
                 case LogLine l: Note(l.Text); break;
                 case StateChanged sc: save = true; Raise(StateApplied, sc.Entry, "StateApplied"); break;
                 case UsersChanged: saveAccess = true; break;
-                case LocalEvent le when le.Event.Module == RoomNet.Id: Announce(HostRoom.Apply(le.Event)); break;
+                case LocalEvent le when le.Event.Module == RoomNet.Id: Announce(le.Event.Name, HostRoom.Apply(le.Event)); break;
+                case LocalEvent le when le.Event.Module == GuideNet.Id: ShowGoal(le.Event); break;
                 case LocalEvent le: Raise(EventArrived, le.Event, "EventArrived"); break;
                 case RenewInvite: IpGate.NewPassword(); break; // does nothing while the gate is closed
                 case CloseGate: CloseGateAfterAttempts(); break;
@@ -869,23 +911,26 @@ internal static class NetRuntime
                 case ResetToVanilla: RaiseVanilla(); break;
                 case StoreMemberKey k: NetFiles.SaveMemberKey(k.WorldId, k.MemberKey); IpGate.HostAccepted(); break;
                 case RequestFinished r: Raise(RequestDone, r, "RequestDone"); break;
-                case EventReceived e when e.Event.Module == RoomNet.Id: Announce(GuestRoom.Apply(e.Event)); break;
+                case EventReceived e when e.Event.Module == RoomNet.Id: Announce(e.Event.Name, GuestRoom.Apply(e.Event)); break;
+                case EventReceived e when e.Event.Module == GuideNet.Id: ShowGoal(e.Event); break;
                 case Refused r: Notice.Show("Bu odaya giremezsin", r.Reason); break;
                 case EventReceived e: Raise(EventArrived, e.Event, "EventArrived"); break;
                 case AccessChanged a:
                     GuestRoom.ClearLists();
+                    GuideDesk.Service.Shared = null; // the host sends it again to whoever may still see it
                     Note(a.NewRole ? "Rolün değişti: " + a.RoleName : "İzinlerin değişti.");
                     break;
             }
         }
     }
 
-    private static readonly RoomView HostRoom = new(); // for a manager's announcement to the owner
+    private static readonly RoomView HostRoom = new(); // for announcements on the owner's own screen
 
-    private static void Announce(NoticeBody? notice)
+    /// <summary>An announcement gets the banner; a warning or a farewell is for one player and stays in the box.</summary>
+    private static void Announce(string kind, NoticeBody? notice)
     {
         if (notice == null) return;
-        Notice.Show(notice.Title, notice.Text);
+        if (kind != RoomNet.Notice || !Attention.Show(notice.Text)) Notice.Show(notice.Title, notice.Text);
         Note(notice.Title + ": " + notice.Text);
     }
 
@@ -973,7 +1018,7 @@ internal static class NetRuntime
         catch (Exception e) { ErrorOnce(kind, e); }
     }
 
-    private static void Guard(string kind, Action action)
+    internal static void Guard(string kind, Action action)
     {
         try { action(); }
         catch (Exception e) { ErrorOnce(kind, e); }

@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace CandyLoader.Access.Infrastructure;
+namespace CandyLoader.Files;
 
 /// <summary>File steps that never leave a half-written file behind.</summary>
 public static class SafeFile

@@ -365,12 +365,12 @@ public class HostRoomTests
     // ---- announcements and limits ----
 
     [Fact]
-    public void An_announcement_reaches_everybody_else_and_the_owner()
+    public void An_announcement_reaches_everybody_with_its_writer_and_the_owner()
     {
         Join(1, "Ada", "yonetici"); Join(2, "Mert"); Join(3, "Eski", old: true);
         Allow("room.announce");
         var cmds = Ask(1, RoomNet.Announce, new() { Text = " Gelin\u2028hadi " });
-        Assert.Equal(2, Assert.Single(Events(cmds, RoomNet.Notice)).Conn);
+        Assert.Equal(new[] { 1, 2 }, Events(cmds, RoomNet.Notice).Select(e => e.Conn));
         Assert.Contains("Gelin hadi", Assert.Single(cmds.OfType<LocalEvent>()).Event.Data);
         Assert.Equal("Duyuru: Gelin hadi", _room.Audit[0].Text);
         Assert.Equal(RoomNet.WaitToAnnounce, Error(Ask(1, RoomNet.Announce, new() { Text = "yine" })));
@@ -378,7 +378,9 @@ public class HostRoomTests
         Assert.True(Result(Ask(1, RoomNet.Announce, new() { Text = "yine" })).Ok);
         for (int i = 0; i < 3; i++)
         {
-            Assert.Equal(new[] { 1, 2 }, Events(Owner(RoomNet.Announce, new() { Text = "sahip" }, out var error), RoomNet.Notice).Select(e => e.Conn));
+            var own = Owner(RoomNet.Announce, new() { Text = "sahip" }, out var error);
+            Assert.Equal(new[] { 1, 2 }, Events(own, RoomNet.Notice).Select(e => e.Conn));
+            Assert.Contains("sahip", Assert.Single(own.OfType<LocalEvent>()).Event.Data);
             Assert.Null(error);
         }
     }

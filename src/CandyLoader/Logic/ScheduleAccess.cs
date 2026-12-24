@@ -14,13 +14,14 @@ public static class ScheduleAccess
     public const string PlayerRole = "oyuncu";
 
     public const string Warn = "room.warn", Kick = "room.kick", Ban = "room.ban", Announce = "room.announce";
+    public const string GuideView = "guide.view", GuideGoal = "guide.goal.edit";
 
     public static readonly AccessCatalog Catalog = new(
         new RoleDefinition(AdminRole, "Admin"),
         new[]
         {
-            new RoleDefinition(ManagerRole, "Yönetici", PlinkoNet.FeaturePlay, SlotNet.FeatureEditBets, Warn, Kick),
-            new RoleDefinition(PlayerRole, "Oyuncu", PlinkoNet.FeaturePlay),
+            new RoleDefinition(ManagerRole, "Yönetici", PlinkoNet.FeaturePlay, SlotNet.FeatureEditBets, Warn, Kick, GuideView, GuideGoal),
+            new RoleDefinition(PlayerRole, "Oyuncu", PlinkoNet.FeaturePlay, GuideView),
         },
         PlayerRole,
         new[]
@@ -34,5 +35,7 @@ public static class ScheduleAccess
             new Feature(Kick, "Çıkarma", OverOthers: true),
             new Feature(Ban, "Yasaklama", OverOthers: true),
             new Feature(Announce, "Duyuru", OverOthers: true),
+            new Feature(GuideView, "Rehberi görme"),
+            new Feature(GuideGoal, "Ortak hedef koyma", Needs: GuideView),
         });
 }

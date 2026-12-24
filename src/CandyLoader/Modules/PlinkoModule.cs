@@ -71,7 +71,7 @@ internal static class PlinkoModule
     /// </summary>
     public static ModuleSpec Spec(bool forHost = false)
     {
-        var spec = PlinkoNet.Spec(RandomNumberGenerator.GetInt32, () => Clock.Elapsed.TotalSeconds);
+        var spec = PlinkoNet.Spec(RandomNumberGenerator.GetInt32, () => Clock.Elapsed.TotalSeconds, NetRuntime.MemberName);
         var drop = spec.Actions.First(a => a.Name == PlinkoNet.ActionDrop);
         var decide = drop.Handle;
         drop.Handle = ctx =>
@@ -246,6 +246,7 @@ internal static class PlinkoModule
             Odds = _quote = PlinkoOdds.Default;
             PlinkoKiosk.Set(null);
             Ledger.Reset();
+            _cheer = null;
             _dropId = 0;
             _limitsId = 0;
             LimitsStatus = StatusLine.Ok("");
@@ -404,9 +405,9 @@ internal static class PlinkoModule
         // No world state without a session: the handler then plays with the default limits, as Limits does.
         var state = new WorldState();
         var outcome = _localDrop.Handle(new ActionContext("", ScheduleAccess.AdminRole, data, state));
-        if (outcome?.Error == null && outcome?.ToSender != null)
-            foreach (var e in outcome.ToSender)
-                if (e != null) OnEvent(e);
+        if (outcome != null && outcome.Error == null)
+            foreach (var e in outcome.Broadcast.Concat(outcome.ToSender))
+                OnEvent(e);
         if (Ball.Cancel())
             Status = StatusLine.Error(NetRuntime.Clean(outcome?.Error ?? Refused));
     }
@@ -419,7 +420,14 @@ internal static class PlinkoModule
     {
         try
         {
-            if (e == null || e.Module != PlinkoNet.ModuleId || e.Name != PlinkoNet.EventResult) return;
+            if (e == null || e.Module != PlinkoNet.ModuleId) return;
+            if (e.Name == PlinkoCheer.Event)
+            {
+                // A newer one takes the place of one still waiting for its balls.
+                if (PlinkoCheer.Decode(e.Data) is { } cheer) _cheer = (cheer, Now + cheer.Delay);
+                return;
+            }
+            if (e.Name != PlinkoNet.EventResult) return;
             if (!PlinkoNet.TryDecodeResult(e.Data, out var result) || result == null) return;
             // If the shared configuration changed after the host made this decision,
             // keep the accepted snapshot rather than substituting the new one.
@@ -447,6 +455,7 @@ internal static class PlinkoModule
     public static void Tick()
     {
         PlinkoKiosk.Tick();
+        TellCheer();
         try
         {
             if (Ball.State == PlinkoRound.Phase.Idle) return;
@@ -466,6 +475,18 @@ internal static class PlinkoModule
         {
             ErrorOnce("Tick", e);
         }
+    }
+
+    private static (PlinkoCheer Cheer, double At)? _cheer;
+
+    /// <summary>Shows the last 20× win once its balls are down, and never over an announcement somebody wrote.</summary>
+    private static void TellCheer()
+    {
+        if (_cheer is not { } next || Now < next.At || Attention.Busy) return;
+        _cheer = null;
+        // The winner's own open board already plays the jackpot.
+        bool heard = PlinkoBoard.IsOpen && next.Cheer.RoundId == Ball.RoundId;
+        Attention.Jackpot(next.Cheer.Text, silent: heard);
     }
 
     /// <summary>The board was closed (or a scene change dropped it): finish any active animation.</summary>

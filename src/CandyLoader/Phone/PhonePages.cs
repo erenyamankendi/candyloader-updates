@@ -14,8 +14,8 @@ namespace CandyLoader.Phone;
 /// </summary>
 internal sealed partial class PhonePages
 {
-    private enum Page { Table, Plinko, Slot, People, Room }
-    private enum Sub { None, Odds, Sound, Ladder, Link, Card, Warn, Ban, Past, Call, Log }
+    private enum Page { Table, Plinko, Slot, Guide, People, Room } // also the order of the tabs and of PhoneArt.Icons
+    private enum Sub { None, Odds, Sound, Ladder, Link, Card, Warn, Ban, Past, Call, Log, Step, Goal }
     private enum Ask { None, Role, Kick, Forget, Pending, Lift, Clock, Message }
 
     private static readonly Color32 Green = Hex(0x0D3D34), Deep = Hex(0x092D29), Black = Hex(0x15352D), Mint = Hex(0x7AE7A8),
@@ -28,7 +28,7 @@ internal sealed partial class PhonePages
     private const double CommitAfter = .7; // a run of taps on − and + is saved and sent once
     private const double NoteSeconds = 2.6;
 
-    private static readonly string[] PageNames = { "Masa", "Plinko", "Slot", "Kişiler", "Oda" };
+    private static readonly string[] PageNames = { "Masa", "Plinko", "Slot", "Rehber", "Kişiler", "Oda" };
 
     private Ui _ui = null!;
     private Page _page;
@@ -120,8 +120,10 @@ internal sealed partial class PhonePages
         Typing.Cancel();
         _ask = Ask.None;
         Flush(); // may answer with a message, which then stays
+        var before = _page;
         _page = page;
         _sub = sub;
+        if (page == Page.Guide && page != before) _guideNext = 0;
         if (sub != Sub.Odds) { _weights = null; _oddsTouched = _oddsSent = false; }
         _dirty = true;
     }
@@ -130,6 +132,7 @@ internal sealed partial class PhonePages
     public bool Stale(double now)
     {
         if (_note.Length > 0 && now >= _noteUntil) { _note = ""; _dirty = true; }
+        if (ReadGuide(now)) _dirty = true;
         if (_dirty || now - _drawnAt >= 2) return true;
         return _stamp != Stamp();
     }
@@ -173,7 +176,8 @@ internal sealed partial class PhonePages
         _drawnAt = PhoneApp.Now;
         _stamp = Stamp();
         bool guest = NetRuntime.IsGuest;
-        if (guest && _page > Page.Slot && !(_page == Page.People && Staff))
+        // The right to a page can go while it is open.
+        if (!Shows(_page, guest))
         {
             Typing.Cancel();
             _page = Page.Table;
@@ -183,6 +187,8 @@ internal sealed partial class PhonePages
         // Whoever the page was about may be gone, or the right to do it: settled before anything is drawn.
         if (_sub is Sub.Card or Sub.Warn or Sub.Ban or Sub.Past && Person(_who) == null) Go(Page.People);
 
+        ReadGuide(_drawnAt);
+        if (_sub == Sub.Step && Guide.Plan?.Step(_stepItem) == null) Go(Page.Guide);
         Header(guest);
         if (_sub == Sub.Odds) DrawOdds();
         else if (_sub == Sub.Sound) DrawSound();
@@ -194,11 +200,14 @@ internal sealed partial class PhonePages
         else if (_sub == Sub.Past) DrawLog(_who);
         else if (_sub == Sub.Call) DrawCall();
         else if (_sub == Sub.Log) DrawLog("");
+        else if (_sub == Sub.Step) DrawStep();
+        else if (_sub == Sub.Goal) DrawGoal();
         else switch (_page)
         {
             case Page.Table: if (guest) DrawCard(); else DrawHouse(); break;
             case Page.Plinko: DrawPlinko(); break;
             case Page.Slot: DrawSlot(); break;
+            case Page.Guide: DrawGuide(); break;
             case Page.People: DrawPeople(); break;
             default: DrawRoom(); break;
         }
@@ -272,6 +281,8 @@ internal sealed partial class PhonePages
                 Sub.Past => "Geçmişi",
                 Sub.Call => "Duyuru",
                 Sub.Log => "İşlem kaydı",
+                Sub.Step => Item(_stepItem),
+                Sub.Goal => "Hedef seç",
                 _ => guest ? "Son olaylar" : "Bağlantı",
             };
             _ui.Text(title, 61, 50, 22, White, 800, Left, _sub == Sub.Odds ? 154 : 247);
@@ -284,15 +295,24 @@ internal sealed partial class PhonePages
         if (guest) _ui.Hit(222, 28, 92, 43, () => Go(_page, Sub.Link), 14);
     }
 
+    private static bool Shows(Page page, bool guest) => page switch
+    {
+        Page.Guide => GuideOpen,
+        Page.People => !guest || Staff,
+        Page.Room => !guest,
+        _ => true,
+    };
+
     private void Navigation(bool guest)
     {
         _ui.Box(0, 524, 320, 63, Deep, blocks: true);
-        int count = !guest ? 5 : Staff ? 4 : 3;
-        float w = 320f / count;
-        for (int i = 0; i < count; i++)
+        var tabs = Enum.GetValues<Page>().Where(p => Shows(p, guest)).ToList();
+        float w = 320f / tabs.Count;
+        for (int i = 0; i < tabs.Count; i++)
         {
+            var page = tabs[i];
             float x = i * w, c = x + w / 2;
-            bool here = i == (int)_page;
+            bool here = page == _page;
             var ink = here ? Mint : Idle;
             if (here)
             {
@@ -300,9 +320,8 @@ internal sealed partial class PhonePages
                 _ui.Box(x + 4, 531, w - 8, 51, Chosen, 9);
             }
             const float size = 25 * .93f;
-            _ui.Picture(PhoneArt.Icons[i], c - size / 2, 547 - size / 2, size, size, ink);
-            _ui.Text(PageNames[i], c, 571, 14, ink, 700, Middle, w - 4);
-            var page = (Page)i;
+            _ui.Picture(PhoneArt.Icons[(int)page], c - size / 2, 547 - size / 2, size, size, ink);
+            _ui.Text(PageNames[(int)page], c, 571, 14, ink, 700, Middle, w - 4);
             _ui.Hit(x, 524, w, 62, () => Go(page));
         }
     }

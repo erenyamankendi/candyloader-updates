@@ -170,7 +170,7 @@ public sealed class ClientSession
             Modules = _template.Modules != null ? new Dictionary<string, int>(_template.Modules) : new Dictionary<string, int>(),
             MemberKey = _memberKeyForWorld(hi.WorldId),
             InvitePassword = _invitePassword,
-            Supports = new List<string> { RoomNet.Id },
+            Supports = new List<string> { RoomNet.Id, GuideNet.Id },
         };
         return One(Send(MsgType.Hello, hello));
     }

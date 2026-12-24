@@ -17,7 +17,7 @@ internal static class PhoneArt
     private static Font? _font, _heavy;
 
     internal static Sprite Round = null!, Solid = null!, Check = null!, Minus = null!, Dashes = null!, Holes = null!;
-    internal static readonly Sprite[] Icons = new Sprite[5];
+    internal static readonly Sprite[] Icons = new Sprite[6];
     internal const float RoundBorder = 64f;
 
     internal static Sprite Tile => _tile ??= Whole("Tile.png");
@@ -33,7 +33,9 @@ internal static class PhoneArt
         var atlas = Texture("Atlas.png");
         Round = Cut(atlas, 0, 0, 128, 128, RoundBorder - 1);
         Solid = Cut(atlas, 48, 48, 32, 32);
-        for (int i = 0; i < Icons.Length; i++) Icons[i] = Cut(atlas, 174 + i * 120, 14, 100, 100);
+        // In the order of the pages; the guide's icon came later and stands at the atlas's end.
+        float[] at = { 174, 294, 414, 880, 534, 654 };
+        for (int i = 0; i < Icons.Length; i++) Icons[i] = Cut(atlas, at[i], i == 3 ? 140 : 14, 100, 100);
         Check = Cut(atlas, 780, 24, 80, 80);
         Minus = Cut(atlas, 880, 24, 80, 80);
         Dashes = Cut(atlas, 8, 150, 810, 18);

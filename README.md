@@ -5,7 +5,7 @@ Schedule I için kumarhane modu: ayarlanabilir slot bahisleri, Plinko makinesi, 
 Bu depoda hem **kaynak kod** hem de **hazır sürümler** var. Hazır sürümler [Releases](../../releases) sayfasında. **Candy Güncelleyici** yeni sürümü oyun açılırken oradan alır; elle indirmen gerekmez.
 
 - Her sürüm imzalıdır. Güncelleyici, imzası ya da özeti tutmayan dosyayı kurmaz.
-- `CandyLoader-0.4.7.dll`: Steam'deki 0.4.7 oyun sürümü için.
+- `CandyLoader-0.4.8.dll`: Steam'deki 0.4.8 oyun sürümü için.
 - Oyunun kendi dosyalarını içermez. Resmi değildir; oyunun yapımcısı TVGS ile bağlantısı yoktur.
 
 ## Klasörler

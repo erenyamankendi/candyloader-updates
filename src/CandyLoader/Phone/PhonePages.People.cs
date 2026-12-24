@@ -59,7 +59,7 @@ internal sealed partial class PhonePages
     private void Answered(RequestFinished answer)
     {
         if (!_asked.Remove(answer.ReqId, out string? done)) return;
-        if (answer.Ok) Note(done);
+        if (answer.Ok) Shared(done);
         else Tell("Yapılamadı", NetRuntime.Clean(answer.Error ?? "Oda yanıt vermedi."));
     }
 
@@ -180,6 +180,7 @@ internal sealed partial class PhonePages
     private void Turn(int by)
     {
         if (_sub is Sub.Log or Sub.Past) _logPage += by;
+        else if (_page == Page.Guide) _stepPage += by;
         else if (_tab == Tab.Bans) _banPage += by;
         else _peoplePage += by;
     }
@@ -194,17 +195,17 @@ internal sealed partial class PhonePages
             int pick = i;
             Button(roles[roles.Count - 1 - i].Name, 22 + i * w, 149, w - 7, 43, () => _role = pick, i == _role ? Look.Ink : Look.Soft);
         }
-        string[] groups = { "Oyun izinleri", "Oda izinleri" };
-        for (int i = 0; i < 2; i++)
+        string[] groups = { "Oyun", "Oda", "Rehber" };
+        for (int i = 0; i < groups.Length; i++)
         {
             int pick = i;
-            float x = 22 + 141 * i;
-            _ui.Text(groups[i], x + 67, 214, 16, i == _group ? Green : Soft, i == _group ? 800 : 600, Middle, 134);
-            if (i == _group) _ui.Box(x + 8, 226, 118, 4, Green, 2);
-            _ui.Hit(x, 197, 134, 36, () => _group = pick);
+            float x = 22 + 94 * i;
+            _ui.Text(groups[i], x + 44, 214, 16, i == _group ? Green : Soft, i == _group ? 800 : 600, Middle, 84);
+            if (i == _group) _ui.Box(x + 8, 226, 72, 4, Green, 2);
+            _ui.Hit(x, 197, 88, 36, () => _group = pick);
         }
         var role = roles[roles.Count - 1 - _role];
-        var features = Catalog.Features.Where(f => f.OverOthers == (_group == 1)).ToList();
+        var features = Catalog.Features.Where(f => GroupOf(f) == _group).ToList();
         bool locked = false;
         for (int i = 0; i < features.Count; i++)
         {
@@ -214,9 +215,11 @@ internal sealed partial class PhonePages
             PermissionRow(feature.Name, 260 + i * 46, on, !can ? null : () =>
                 Access(NetRuntime.HostSetFeature(role.Id, feature.Id, !on), role.Name + ": " + feature.Name + (on ? " kapalı" : " açık")));
         }
-        Mid(locked ? "Oda izinleri bu role verilemez." : _group == 1 ? "Yalnızca alt roldekilere uygulanır." : "Bu roldeki herkese uygulanır.",
+        Mid(locked ? "Oda izinleri bu role verilemez." : _group == 2 ? "Ortak hedef koyan rehberi de görür." : _group == 1 ? "Yalnızca alt roldekilere uygulanır." : "Bu roldeki herkese uygulanır.",
             487, 14, Soft, 500);
     }
+
+    private static int GroupOf(Feature f) => f.Id.StartsWith(GuideNet.Id + ".", StringComparison.Ordinal) ? 2 : f.OverOthers ? 1 : 0;
 
     private void DrawBans()
     {

@@ -75,6 +75,15 @@ internal static partial class StudioBoard
         return _returnText;
     }
 
+#if CANDY_ART
+    /// <summary>One plain rectangle over the board. Only while painting.</summary>
+    internal static void Fill(Rect area, Color color)
+    {
+        GUI.color = color;
+        Picture.Draw(area, Art("White.png"));
+    }
+#endif
+
     internal static bool Panel(Rect area)
     {
 #if CANDY_ART

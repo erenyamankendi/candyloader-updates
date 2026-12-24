@@ -263,26 +263,53 @@ public sealed class AccessTests : IDisposable
     {
         var access = new AccessService(ScheduleAccess.Catalog, new MemoryStore(), () => "k");
         Assert.Equal("Oyuncu", ScheduleAccess.Catalog.DefaultRole.Name);
-        Assert.Equal(new[] { "plinko.play" }, access.FeaturesOf(ScheduleAccess.PlayerRole));
-        Assert.Equal(new[] { "plinko.play", "slot.bets.edit", "room.warn", "room.kick" }, access.FeaturesOf(ScheduleAccess.ManagerRole));
+        Assert.Equal(new[] { "plinko.play", "guide.view" }, access.FeaturesOf(ScheduleAccess.PlayerRole));
+        Assert.Equal(new[] { "plinko.play", "slot.bets.edit", "room.warn", "room.kick", "guide.view", "guide.goal.edit" }, access.FeaturesOf(ScheduleAccess.ManagerRole));
         Assert.Equal(new[] { "plinko.play", "plinko.limits.edit", "plinko.odds.edit", "plinko.kiosk.edit", "slot.bets.edit",
-            "room.warn", "room.kick", "room.ban", "room.announce" },
+            "room.warn", "room.kick", "room.ban", "room.announce", "guide.view", "guide.goal.edit" },
             access.FeaturesOf(ScheduleAccess.AdminRole));
     }
 
-    /// <summary>Clean architecture: each layer names only itself and the layers inside it.</summary>
+    /// <summary>Whoever may set the shared goal sees the guide too, whichever switch was touched and whatever a file says.</summary>
     [Theory]
-    [InlineData("Domain", "Domain")]
-    [InlineData("Application", "Domain|Application")]
-    [InlineData("Infrastructure", "Domain|Application|Infrastructure")]
-    public void Layers_only_look_inwards(string layer, string allowed)
+    [InlineData(ScheduleAccess.PlayerRole)] [InlineData(ScheduleAccess.ManagerRole)]
+    public void A_feature_and_the_one_it_needs_move_together(string role)
+    {
+        var table = new RoleFeatureTable(ScheduleAccess.Catalog);
+        bool See() => table.Allows(role, "guide.view");
+        bool Share() => table.Allows(role, "guide.goal.edit");
+        table.Set(role, "guide.view", false);
+        Assert.Equal((false, false), (See(), Share()));
+        Assert.True(table.Set(role, "guide.goal.edit", true));
+        Assert.Equal((true, true), (See(), Share()));
+        Assert.True(table.Set(role, "guide.view", false));
+        Assert.True(table.Set(role, "guide.view", true));
+        Assert.Equal((true, false), (See(), Share()));
+        table.Set(role, "guide.goal.edit", true);
+        Assert.True(table.Set(role, "guide.goal.edit", false));
+        Assert.Equal((true, false), (See(), Share()));
+        table.Restore(role, "guide.goal.edit", true); table.Restore(role, "guide.view", false);
+        Assert.Equal((false, false), (See(), Share()));
+        Assert.True(table.Allows(role, "plinko.play"));
+    }
+
+    /// <summary>Clean architecture: each layer names only itself, the layers inside it and the shared file helper.</summary>
+    [Theory]
+    [InlineData("Access", "Domain", "Domain")]
+    [InlineData("Access", "Application", "Domain|Application")]
+    [InlineData("Access", "Infrastructure", "Domain|Application|Infrastructure")]
+    [InlineData("Guide", "Domain", "Domain")]
+    [InlineData("Guide", "Application", "Domain|Application")]
+    [InlineData("Guide", "Infrastructure", "Domain|Application|Infrastructure")]
+    public void Layers_only_look_inwards(string part, string layer, string allowed)
     {
         string root = AppContext.BaseDirectory;
         while (!Directory.Exists(Path.Combine(root, "src", "CandyLoader", "Access"))) root = Path.GetDirectoryName(root)!;
-        var files = Directory.GetFiles(Path.Combine(root, "src", "CandyLoader", "Access", layer), "*.cs");
+        var files = Directory.GetFiles(Path.Combine(root, "src", "CandyLoader", part, layer), "*.cs");
         Assert.NotEmpty(files);
+        string shared = layer == "Infrastructure" ? "|CandyLoader\\.Files" : "";
         foreach (string file in files)
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\b(CandyLoader|MelonLoader|UnityEngine|Il2Cpp)\w*(\.\w+)*"))
-                Assert.Matches("^CandyLoader\\.Access\\.(" + allowed + ")$", m.Value);
+                Assert.Matches("^(CandyLoader\\." + part + "\\.(" + allowed + ")" + shared + ")$", m.Value);
     }
 }

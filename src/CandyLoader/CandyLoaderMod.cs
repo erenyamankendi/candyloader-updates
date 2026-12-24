@@ -4,7 +4,7 @@ using CandyLoader.Net;
 using CandyLoader.Phone;
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(CandyLoaderMod), "CandyLoader", "0.1.1-fixlab.15", "Yaman")]
+[assembly: MelonInfo(typeof(CandyLoaderMod), "CandyLoader", "0.1.1-fixlab.18", "Yaman")]
 [assembly: MelonGame("TVGS", "Schedule I")]
 
 namespace CandyLoader;
@@ -79,6 +79,7 @@ public sealed class CandyLoaderMod : MelonMod
 
         // Guards itself; never throws.
         PlinkoBoard.Draw();
+        Attention.DrawOverBoard();
     }
 
     public override void OnInitializeMelon()
@@ -171,6 +172,7 @@ public sealed class CandyLoaderMod : MelonMod
         NetRuntime.Tick();
         PlinkoModule.Tick();
         PhoneApp.Tick();
+        Attention.Tick();
         _panel.KeepMouse();
         PlinkoBoard.KeepMouse();
         StudioBoard.Rest();
